@@ -1,29 +1,36 @@
 package com.ute.pookotlin
 
-class Libro(
+class LibroBiblio(
     val id: Int,
     val titulo: String,
     val autor: String
 ) {
-    var disponible: Boolean = true
+    private var disponible: Boolean = true
+
+    fun estaDisponible() = disponible
+
+    fun fijarDisponible(estado: Boolean) {
+        disponible = estado
+    }
 }
 
-class Biblioteca {
-    private val listaLibros = mutableListOf<Libro>()
+class Biblio {
+    private val listaLibros = mutableListOf<LibroBiblio>()
 
-    fun registrarLibro(libro: Libro) {
+    fun registrarLibro(libro: LibroBiblio) {
         listaLibros.add(libro)
+        println("Libro '${libro.titulo}' registrado con exito")
     }
 
-    fun listarDisponibles() = listaLibros.filter { it.disponible }
+    fun listarDisponibles() = listaLibros.filter { it.estaDisponible() }
 
     fun buscarPorTitulo(titulo: String) =
         listaLibros.find { it.titulo.equals(titulo, ignoreCase = true) }
 
     fun prestarLibro(id: Int): Boolean {
         val libro = listaLibros.find { it.id == id }
-        if (libro != null && libro.disponible) {
-            libro.disponible = false
+        if (libro != null && libro.estaDisponible()) {
+            libro.fijarDisponible(false)
             return true
         }
         return false
@@ -31,8 +38,8 @@ class Biblioteca {
 
     fun devolverLibro(id: Int): Boolean {
         val libro = listaLibros.find { it.id == id }
-        if (libro != null && !libro.disponible) {
-            libro.disponible = true
+        if (libro != null && !libro.estaDisponible()) {
+            libro.fijarDisponible(true)
             return true
         }
         return false
@@ -40,52 +47,75 @@ class Biblioteca {
 }
 
 fun main() {
-    println("Ejercicio 5: Sistema de biblioteca")
+    val biblioteca = Biblio()
+    var salir = false
 
-    val biblioteca = Biblioteca()
+    while (!salir) {
+        println("=== SYSTEMA DE BIBLIOTECA ===")
+        println("1. Registrar libro")
+        println("2. Listar libros disponibles")
+        println("3. Prestar libro")
+        println("4. Devolver libro")
+        println("5. Buscar libro por titulo")
+        println("6. Salir")
+        print("Seleccione una opcion: ")
 
-    val libro1 = Libro(1, "Don Quijote", "Miguel de Cervantes")
-    val libro2 = Libro(2, "Cien anos de soledad", "Gabriel Garcia Marquez")
+        val opcion = readlnOrNull()?.toIntOrNull() ?: 0
 
-    biblioteca.registrarLibro(libro1)
-    biblioteca.registrarLibro(libro2)
-
-    println("Libros disponibles al inicio:")
-    biblioteca.listarDisponibles().forEach { println("${it.id} - ${it.titulo} por ${it.autor}") }
-    println()
-
-    val busqueda = biblioteca.buscarPorTitulo("Don Quijote")
-    if (busqueda != null) {
-        println("Libro encontrado: ${busqueda.titulo}")
-    }
-    println()
-
-    if (biblioteca.prestarLibro(1)) {
-        println("Libro 1 prestado con exito")
-    } else {
-        println("No se pudo prestar el libro 1")
-    }
-
-    if (biblioteca.prestarLibro(1)) {
-        println("Libro 1 prestado con exito")
-    } else {
-        println("No se pudo prestar el libro 1 porque ya esta prestado")
-    }
-    println()
-
-    println("Libros disponibles actualizados:")
-    biblioteca.listarDisponibles().forEach { println("${it.id} - ${it.titulo}") }
-    println()
-
-    if (biblioteca.devolverLibro(1)) {
-        println("Libro 1 devuelto con exito")
-    } else {
-        println("No se pudo devolver el libro 1")
-    }
-
-    if (biblioteca.devolverLibro(1)) {
-        println("Libro 1 devuelto con exito")
-    } else {
-        println("No se pudo devolver el libro 1 porque ya estaba disponible")
+        when (opcion) {
+            1 -> {
+                print("Ingrese ID del libro (numero): ")
+                val id = readlnOrNull()?.toIntOrNull() ?: 0
+                print("Ingrese titulo del libro: ")
+                val titulo = readlnOrNull() ?: ""
+                print("Ingrese autor del libro: ")
+                val autor = readlnOrNull() ?: ""
+                biblioteca.registrarLibro(LibroBiblio(id, titulo, autor))
+            }
+            2 -> {
+                println("\nLibros disponibles:")
+                val disponibles = biblioteca.listarDisponibles()
+                if (disponibles.isEmpty()) {
+                    println("No hay libros disponibles en este momento")
+                } else {
+                    disponibles.forEach { println("${it.id} - ${it.titulo} por ${it.autor}") }
+                }
+            }
+            3 -> {
+                print("Ingrese el ID del libro que desea prestar: ")
+                val id = readlnOrNull()?.toIntOrNull() ?: 0
+                if (biblioteca.prestarLibro(id)) {
+                    println("Libro prestado con exito")
+                } else {
+                    println("No se pudo prestar el libro, ya esta prestado o no existe")
+                }
+            }
+            4 -> {
+                print("Ingrese el ID del libro que desea devolver: ")
+                val id = readlnOrNull()?.toIntOrNull() ?: 0
+                if (biblioteca.devolverLibro(id)) {
+                    println("Libro devuelto con exito")
+                } else {
+                    println("No se pudo devolver el libro, ya estaba disponible o no existe")
+                }
+            }
+            5 -> {
+                print("Ingrese el titulo del libro a buscar: ")
+                val titulo = readlnOrNull() ?: ""
+                val encontrado = biblioteca.buscarPorTitulo(titulo)
+                if (encontrado != null) {
+                    val estado = if (encontrado.estaDisponible()) "disponible" else "prestado"
+                    println("Libro encontrado: ${encontrado.titulo} - Autor: ${encontrado.autor} - Estado: $estado")
+                } else {
+                    println("No se encontro ningun libro con ese titulo")
+                }
+            }
+            6 -> {
+                println("Saliendo del sistema")
+                salir = true
+            }
+            else -> println("Opcion invalida, intente de nuevo")
+        }
+        println()
     }
 }

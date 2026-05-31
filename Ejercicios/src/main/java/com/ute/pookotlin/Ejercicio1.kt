@@ -1,91 +1,24 @@
 package com.ute.pookotlin
 
-class LibroBiblio(
-    val id: Int,
+class LibroTaller(
     val titulo: String,
-    val autor: String
+    val autor: String,
+    val anioPublicacion: Int,
+    val numPaginas: Int
 ) {
-    var disponible: Boolean = true
-}
-
-class Biblio {
-    private val listaLibros = mutableListOf<LibroBiblio>()
-
-    fun registrarLibro(libro: LibroBiblio) {
-        listaLibros.add(libro)
-    }
-
-    fun listarDisponibles() = listaLibros.filter { it.disponible }
-
-    fun buscarPorTitulo(titulo: String) =
-        listaLibros.find { it.titulo.equals(titulo, ignoreCase = true) }
-
-    fun prestarLibro(id: Int): Boolean {
-        val libro = listaLibros.find { it.id == id }
-        if (libro != null && libro.disponible) {
-            libro.disponible = false
-            return true
-        }
-        return false
-    }
-
-    fun devolverLibro(id: Int): Boolean {
-        val libro = listaLibros.find { it.id == id }
-        if (libro != null && !libro.disponible) {
-            libro.disponible = true
-            return true
-        }
-        return false
-    }
+    fun mostrarInfo() = "Titulo: '$titulo', Autor: $autor, Paginas: $numPaginas, anio: $anioPublicacion"
+    fun esAntiguo() = anioPublicacion < 2000
 }
 
 fun main() {
-    println("Ejercicio 5: Sistema de biblioteca")
+    println("Ejercicio 1: Clase libro")
 
-    val biblioteca = Biblio()
+    val libro1 = LibroTaller("Cien anios de soledad", "Gabriel Garcia Marquez", 1967, 496)
+    val libro2 = LibroTaller("El Psicoanalista", "John Katzenbach", 2002, 530)
 
-    val libro1 = LibroBiblio(1, "Don Quijote", "Miguel de Cervantes")
-    val libro2 = LibroBiblio(2, "Cien anos de soledad", "Gabriel Garcia Marquez")
+    println(libro1.mostrarInfo())
+    println("Es antiguo?: ${if (libro1.esAntiguo()) "si" else "no, es reciente"}\n")
 
-    biblioteca.registrarLibro(libro1)
-    biblioteca.registrarLibro(libro2)
-
-    println("Libros disponibles al inicio:")
-    biblioteca.listarDisponibles().forEach { println("${it.id} - ${it.titulo} por ${it.autor}") }
-    println()
-
-    val busqueda = biblioteca.buscarPorTitulo("Don Quijote")
-    if (busqueda != null) {
-        println("Libro encontrado: ${busqueda.titulo}")
-    }
-    println()
-
-    if (biblioteca.prestarLibro(1)) {
-        println("Libro 1 prestado con exito")
-    } else {
-        println("No se pudo prestar el libro 1")
-    }
-
-    if (biblioteca.prestarLibro(1)) {
-        println("Libro 1 prestado con exito")
-    } else {
-        println("No se pudo prestar el libro 1 porque ya esta prestado")
-    }
-    println()
-
-    println("Libros disponibles actualizados:")
-    biblioteca.listarDisponibles().forEach { println("${it.id} - ${it.titulo}") }
-    println()
-
-    if (biblioteca.devolverLibro(1)) {
-        println("Libro 1 devuelto con exito")
-    } else {
-        println("No se pudo devolver el libro 1")
-    }
-
-    if (biblioteca.devolverLibro(1)) {
-        println("Libro 1 devuelto con exito")
-    } else {
-        println("No se pudo devolver el libro 1 porque ya estaba disponible")
-    }
+    println(libro2.mostrarInfo())
+    println("Es antiguo?: ${if (libro2.esAntiguo()) "si" else "no, es reciente"}")
 }
